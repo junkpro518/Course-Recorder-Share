@@ -1,0 +1,14 @@
+[Unit]
+Description=Course Recorder — schedules and records online courses on the Mac
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/Documents/Proj/Course-Recorder
+ExecStart=%h/Documents/Proj/Course-Recorder/.venv/bin/course-daemon
+Restart=always
+RestartSec=10
+MemoryHigh=768M
+MemoryMax=1G
+
+[Install]
+WantedBy=default.target

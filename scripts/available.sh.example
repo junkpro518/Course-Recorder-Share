@@ -1,0 +1,4 @@
+#!/bin/sh
+# Is the recorder reachable? Copy to ~/Documents/Proj/HelpServer/scripts/available.sh and chmod +x
+# (path: HELPER_AVAILABLE in src/course_recorder/config.py).
+exec timeout 5 ssh -o BatchMode=yes recorder true

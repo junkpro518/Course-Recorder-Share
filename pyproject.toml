@@ -1,0 +1,20 @@
+[project]
+name = "course-recorder"
+version = "0.1.0"
+description = "Records online courses on the user's Mac, orchestrated from the server."
+requires-python = ">=3.12"
+dependencies = ["obsws-python==1.8.0"]
+
+[project.scripts]
+course = "course_recorder.cli:main"
+course-daemon = "course_recorder.daemon:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
