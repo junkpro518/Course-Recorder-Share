@@ -18,7 +18,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from . import config as cfg
-from . import helper, intake, mac, obs, reminder, sequence, telegram, webjoin, webrec, webvideo
+from . import destination, helper, intake, mac, obs, reminder, sequence, telegram, webjoin, webrec, webvideo
 from .mac import MacError
 from .schedule import due_steps, short_margin, timing
 from .links import service
@@ -1130,19 +1130,19 @@ def srv_complete_stop(c: Course) -> None:
 
 
 def archive(c: Course) -> None:
-    """Permanent copy on the NAS; never blocks saving or the buttons (FR-008a)."""
+    """Permanent copy at the chosen destination; never blocks saving or the buttons (FR-008a)."""
     r = c.recording
     if not r.get("server_path") or c.dry_run:
         return
     a = r.setdefault("archive", {"done": False, "tries": 0, "first_try": now().isoformat()})
     a["tries"] += 1
     path = Path(r["server_path"])
-    if helper.available() and helper.archive(path, path.name):
+    if destination.store_local(path, path.name):
         a.update(done=True, at=now().isoformat())
         return
     if now() - datetime.fromisoformat(a["first_try"]) >= cfg.ARCHIVE_GIVE_UP:
         a["next_try"] = None
-        notify(f"⚠️ «{c.name}»: ما قدرت أحط نسخة في الـ NAS يوم كامل. الملف محفوظ في مجلد التسجيلات.")
+        notify(f"⚠️ «{c.name}»: ما قدرت أحط نسخة في {destination.label()} يوم كامل. الملف محفوظ في مجلد التسجيلات.")
     else:
         a["next_try"] = (now() + cfg.ARCHIVE_RETRY).isoformat()
 

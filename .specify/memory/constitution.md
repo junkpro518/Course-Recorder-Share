@@ -30,7 +30,11 @@ Desktop apps are outside this principle until a later feature adds them.
 ### III. Private by Default
 
 Course links and recordings MUST NOT be published, uploaded, or shared anywhere outside the
-user's own machines: the Mac, the VPS, HelpServer and the user's NAS (archive). Secrets (Telegram token, obs-websocket password, keys) live only in `.env`
+user's own machines (the Mac, the VPS, HelpServer) and the storage destination the user chose
+at setup: a folder on the recording machine, their own NAS, or their own cloud storage
+reached through rclone (feature 009). Nothing is sent to any other place, and the choice is
+the user's alone. Cloud logins live only in rclone's own configuration on the recording machine and
+are never copied, logged or committed by this project. Secrets (Telegram token, obs-websocket password, keys) live only in `.env`
 (chmod 600) or the user's keychain, are provided by the user, and never enter git or logs.
 Exception: a link the user writes in their own Reminder-bot reminder
 notes may stay there; this project still never repeats it in its own messages or logs.
@@ -66,8 +70,8 @@ through its MCP tools or messages to its session.
   Control host: the VPS, which never records. All talk over Tailscale only; nothing is exposed to
   the public internet. The system never signs in anywhere; the user may sign in to website
   accounts on HelpServer by his own hands; meeting accounts are never signed in there.
-- Recordings are stored in this project's folder, named by course name and date, and archived on
-  the user's NAS.
+- Recordings are stored in this project's folder, named by course name and date, and kept at the
+  destination the user chose at setup (a folder on the recording machine, rclone storage, or a NAS).
 - Any step that needs the user's hands on the Mac is documented as short, plain-Arabic steps.
 - All user-facing messages are in simple Arabic.
 
@@ -85,4 +89,4 @@ This constitution overrides other practices in this project. Amendments are made
 principle or section added; PATCH: wording), and dated. Every plan's Constitution Check and every
 review MUST verify compliance with the principles above.
 
-**Version**: 6.0.0 | **Ratified**: | **Last Amended**:
+**Version**: 7.0.0 | **Ratified**: | **Last Amended**: 2026-12-18

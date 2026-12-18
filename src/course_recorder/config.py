@@ -43,6 +43,10 @@ DESTINATIONS = {  # "where should I keep it?" buttons: key -> (label, folder); e
 }
 DEST_REASK_AFTER = timedelta(hours=24)
 
+# Feature 009: where finished recordings are kept. Folder on the recording machine used by
+# `local` and by a kept copy; the rest is chosen in `.env` (see `destination.py`).
+LOCAL_DIR_DEFAULT = "~/Recordings"
+
 # Feature 003: HelpServer records, the Mac is the fallback. The HelpServer dry run passed on
 # (constitution V), so new courses go to HelpServer.
 DEFAULT_RECORDER = "server"

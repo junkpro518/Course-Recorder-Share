@@ -186,7 +186,7 @@ This does not override Section 2. Simplicity governs how a component is implemen
 - **Mac setup:** `docs/mac-setup.ar.md`; check with `uv run course setup-check`.
 - **Recorders:** HelpServer (`ssh recorder`) records every course (spec 003); the Mac is the fallback when HelpServer fails; the VPS is the brain and never records. HelpServer tools are installed by its own session.
 - **Web videos (specs 007, 008):** `uv run course web --url …` records a website's videos one after another (video only, named by title, one folder per program; lessons without a video are skipped); `--programs` takes a page of program cards and records every program. The user signs in by hand on HelpServer's screen (`course signin`, then `course signin-stop`); the system never types it, and a sign-in page does not move a sequence to the Mac. `course web-stop`, `course web-forget` (deletes the saved sign-in on both machines).
-- **Never:** print, log or send the meeting link/passcode or a web page address; publish recordings; commit `.env`, `data/`, `recordings/`.
+- **Never:** print, log or send the meeting link/passcode or a web page address; publish recordings (they go only to the destination the user chose at setup: a folder on the recording machine, rclone storage or the NAS; feature 009); commit `.env`, `data/`, `recordings/`.
 
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,

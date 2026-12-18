@@ -2,7 +2,7 @@
 
 The step machine (`sequence.step`) only knows four calls: `begin`, `start_clip`, `stop_clip` and
 `end`. `stop_clip` is quick (it stops the recorder) and returns a `finalize` function for the
-background: collect the pieces, join them, name the file, check its quality, copy it to the NAS.
+background: collect the pieces, join them, name the file, check its quality, copy it to the chosen destination (feature 009).
 A page address never reaches this module.
 """
 
@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 from . import config as cfg
-from . import helper, mac, obs, quality, webvideo
+from . import destination, helper, mac, obs, quality, webvideo
 from .store import unique_name
 
 log = logging.getLogger(__name__)
@@ -88,10 +88,10 @@ class ServerRec:
                 return {"error": "ما لقيت ملف التسجيل على HelpServer"}
             folder, _, stem = base.rpartition("/")
             try:
-                taken = set(helper.nas_names(folder))  # the archive is the only list of names now
+                taken = set(destination.names(folder))  # the destination is the only list of names now
             except Exception as e:
-                log.warning("nas names: %s", type(e).__name__)
-                return {"error": "ما قدرت أقرأ مجلد الـNAS"}
+                log.warning("destination names: %s", type(e).__name__)
+                return {"error": f"ما قدرت أقرأ مكان الحفظ ({destination.label()})"}
             name = unique_name(stem, ".mp4", taken)
             rel = f"{folder}/{name}" if folder else name
             final = posixpath.dirname(segments[0]) + "/final.mp4"
@@ -99,8 +99,11 @@ class ServerRec:
             q = quality.check(Path(final), expected_s, lead_s=lead_s, run=helper.exec_args)
             if not q["measures"].get("duration_s"):
                 return {"error": "ما قدرت أجمّع الملف", "quality": q}
-            archived = helper.archive_remote(final, rel)
-            if q["ok"] and archived:  # kept only when something is wrong, so it can be looked at
+            archived = destination.store_remote(final, rel)
+            kept = True
+            if archived and q["ok"] and destination.kind() != "local" and destination.keep_local():
+                kept = destination.keep_remote(final, rel)  # the person chose to keep the copy here
+            if q["ok"] and archived and kept:  # kept only when something is wrong, so it can be looked at
                 try:
                     helper.delete(rid)
                 except Exception as e:
@@ -170,7 +173,7 @@ class MacRec:
             pdir = cfg.RECORDINGS_DIR / ".parts" / rid
             parts = [mac.pull(src, pdir / _name(src))]
             res, ok = _save(parts, base, expected_s, lead_s, self.join,
-                            lambda f, name: helper.available() and helper.archive(f, name))
+                            lambda f, name: destination.store_local(f, name))
             if ok:
                 shutil.rmtree(pdir, ignore_errors=True)
             return res

@@ -17,6 +17,7 @@ from typing import Any, Callable
 from urllib.parse import urlparse
 
 from . import config as cfg
+from . import destination
 from .store import safe_name
 from .webvideo import Progress, clean_title, over_limit, video_ended
 
@@ -45,7 +46,7 @@ class Clip:
     duration_s: float | None = None  # recorded file length
     quality: dict | None = None  # {ok, problems[], measures} from quality.check
     partial: bool = False  # stopped by the user or cut by a failure
-    archived: bool | None = None  # copied to the NAS (None: not tried yet)
+    archived: bool | None = None  # stored at the chosen destination (None: not tried yet)
     started_at: datetime | None = None
     ended_at: datetime | None = None
 
@@ -629,7 +630,7 @@ def _apply_result(seq, env, clip: Clip, res: dict):
         env.notify(f"❌ «{t}»: {res.get('error', 'ما انحفظ ملف')}")
         return
     note = " (ناقص)" if clip.partial else ""
-    nas = "" if clip.archived is not False else "\n⚠️ نسخة الـ NAS ما انحفظت."
+    nas = "" if clip.archived is not False else f"\n⚠️ ما انحفظ الملف في {destination.label()}."
     if clip.quality and clip.quality.get("ok"):
         env.notify(f"✅ «{t}» — {_mmss(clip.duration_s)}{note} — الجودة: ممتازة{nas}")
     else:

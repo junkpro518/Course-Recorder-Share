@@ -11,7 +11,7 @@
 | العقل | يجدول، يتابع، وينبّه. ما يسجّل | `course-daemon` (خدمة systemd) |
 | المسجّل الأساسي | جهاز Linux: شاشة وهمية + Chromium + ffmpeg | `HelpServer`، ونوصله بـ `ssh recorder` |
 | المسجّل الاحتياطي (اختياري) | Mac فيه Zoom وChrome وOBS | `mac` |
-| الأرشيف (اختياري، **ولازم** لتسجيل المواقع) | NAS عن طريق SFTP | `NAS_SSH` |
+| مكان الحفظ (**انت تختاره**) | مجلد على المسجّل، أو درايف وغيره عبر `rclone`، أو NAS | `RECORDING_DESTINATION` |
 
 العقل والمسجّل ممكن يكونون جهاز واحد.
 
@@ -51,7 +51,7 @@ cp .env.example .env && chmod 600 .env      # ثم عبّي القيم
    systemctl --user enable --now course-recorder
    loginctl enable-linger
    ```
-5. تأكد: `uv run course setup-check` (يفحص كل شي، فتجاهل بنود الماك وNAS وWebex لو ما تستخدمها)
+5. تأكد: `uv run course setup-check` (يفحص كل شي، فتجاهل بنود الماك وWebex لو ما تستخدمها)، وفيه بند «مكان حفظ التسجيلات جاهز»
 6. **تجربة قبل أي دورة حقيقية:** ابدأ اجتماع من جوالك وشغّل `uv run course dryrun --link "…" --minutes 3`.
 
 ## الأوامر
@@ -65,9 +65,28 @@ uv run course web --url "…"      # تسجيل فيديوهات موقع ورا
 uv run course --help
 ```
 
-## إعداد الـ NAS
+## وين تنحفظ التسجيلات
 
-لازم لتسجيل المواقع (`course web`)، واختياري للدورات.
+أنت حر: اختر مكان واحد في `.env` بالمتغير `RECORDING_DESTINATION`. ما فيه شي إجباري، وإذا تركته فاضي ما يوقف التسجيل (يحفظ في مجلد على المسجّل).
+
+| القيمة | المعنى | وش تحتاج |
+|---|---|---|
+| `local` | يبقى الملف في مجلد على جهاز المسجّل، بدون أي رفع. هذا الافتراضي لو ما عندك NAS | `LOCAL_DIR` (اختياري، الافتراضي `~/Recordings`) |
+| `rclone` | يرفع لـ Google Drive أو OneDrive أو Dropbox أو S3 أو غيرها | `RCLONE_REMOTE=اسم:مجلد` |
+| `nas` | يرفع لجهاز التخزين عندك عن طريق SFTP | `NAS_SSH` و`NAS_DIR` |
+
+**وش يصير بالنسخة اللي على المسجّل بعد الرفع؟** هذا قرارك وقت الإعداد: `KEEP_LOCAL_COPY=keep` تخليها، و`KEEP_LOCAL_COPY=delete` تحذفها. ما تنحذف إلا بعد ما يتأكد النظام إن حجم الملف في المكان الجديد نفس حجمه عندك. ولو تركته فاضي: تبقى النسخة، إلا لو كنت تستخدم الـ NAS من قبل فيستمر عندك الحذف بعد التأكد كما كان.
+
+**أسهل طريقة:** افتح أداة ذكاء اصطناعي (مثل Claude Code) في مجلد المشروع، وخلّها تتبع [docs/setup-with-ai.ar.md](docs/setup-with-ai.ar.md). تسألك وين تحفظ وهل تخلي النسخة، وتكتب الإعدادات وتفحصها.
+
+### إعداد rclone (مرة وحدة)
+
+1. ثبّت `rclone` على **المسجّل** (مو على العقل): `curl https://rclone.org/install.sh | sudo bash` أو من مدير الحزم.
+2. على المسجّل: `rclone config` واتبع الخطوات لتسجيل دخولك في Drive أو غيره. هذا الدخول يبقى عند rclone فقط، والمشروع ما يشوفه ولا يحفظه.
+3. في `.env`: `RECORDING_DESTINATION=rclone` و`RCLONE_REMOTE=gdrive:Courses` (اسم التخزين اللي سويته ثم مجلد).
+4. `uv run course setup-check` لازم يطلع «مكان حفظ التسجيلات جاهز».
+
+### إعداد الـ NAS
 
 1. على المسجّل: `ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_nas_recorder -N ""` وأضف المفتاح العام في الـ NAS (صلاحية SFTP).
 2. في `.env`: `NAS_SSH=user@host:port` و`NAS_DIR=/path/to/folder`.

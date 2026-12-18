@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 from urllib.parse import urlparse
 
 from . import config as cfg
-from . import helper, mac, obs, telegram
+from . import destination, helper, mac, obs, telegram
 from .links import parse_youtube, service
 from .sequence import Sequence, SequenceStore, course_blocks
 from .schedule import fire_times, overlaps, pick_recorder, short_margin
@@ -142,11 +142,11 @@ def cmd_status(store: Store, a) -> None:
 
 def _check(name: str, anchor: str, fn) -> dict:
     try:
-        ok = bool(fn())
+        r = fn()
     except Exception as e:
         ok, detail = False, type(e).__name__
     else:
-        detail = ""
+        ok, detail = (bool(r[0]), r[1]) if isinstance(r, tuple) else (bool(r), "")
     return {"item": name, "ok": ok, "fix": f"{DOC}#{anchor}", "detail": detail}
 
 
@@ -186,7 +186,7 @@ def cmd_setup_check(store: Store, a) -> None:
         _check("HelpServer متصل وجاهز (المسجّل الأساسي)", "helpserver", lambda: helper.ready()[0]),
         _check("أدوات التسجيل على HelpServer", "helpserver", lambda: helper.run(
             "command -v chromium && command -v ffmpeg && command -v Xvfb && command -v pactl") is not None),
-        _check("أرشيف الـ NAS مضبوط", "nas", lambda: cfg.env("NAS_SSH") and cfg.env("NAS_DIR")),
+        _check("مكان حفظ التسجيلات جاهز", "destination", destination.check),
         _check("إيميل الدخول لـ Webex (WEBEX_EMAIL)", "webex", lambda: cfg.env("WEBEX_EMAIL")),
     ]
     failed = [i for i in items if not i["ok"]]
